@@ -14,8 +14,9 @@ type UserRepository interface {
 	FindByEmail(ctx context.Context, email string) (*models.User, error)
 	FindByPhone(ctx context.Context, phone string) (*models.User, error)
 	FindByGoogleID(ctx context.Context, google_id string) (*models.User, error)
+	FindByID(ctx context.Context, userID uuid.UUID) (*models.User, error)
 	UpdateLoginInfo(ctx context.Context, userID uuid.UUID, ipAddress string) error
-	// Update(user *domain.User) error
+	UpdateGoogleID(ctx context.Context, userID uuid.UUID, googleID string) error
 }
 
 type userRepository struct {
@@ -36,7 +37,6 @@ func (r *userRepository) Create(ctx context.Context, user *models.User) (*models
 
 func (r *userRepository) FindByEmail(ctx context.Context, email string) (*models.User, error) {
 	var user models.User
-	// ใช้ Where เพื่อหา email และ First เพื่อเอาข้อมูลตัวแรก
 	err := r.db.WithContext(ctx).Where("email = ?", email).First(&user).Error
 
 	if err != nil {
@@ -77,6 +77,18 @@ func (r *userRepository) FindByGoogleID(ctx context.Context, google_id string) (
 	return &user, nil
 }
 
+func (r *userRepository) FindByID(ctx context.Context, userID uuid.UUID) (*models.User, error) {
+	var user models.User
+	err := r.db.WithContext(ctx).Where("user_id = ?", userID).First(&user).Error
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, nil
+		}
+		return nil, err
+	}
+	return &user, nil
+}
+
 func (r *userRepository) UpdateLoginInfo(ctx context.Context, userID uuid.UUID, ipAddress string) error {
 	return r.db.WithContext(ctx).Model(&models.User{}).
 		Where("user_id = ?", userID).
@@ -86,10 +98,8 @@ func (r *userRepository) UpdateLoginInfo(ctx context.Context, userID uuid.UUID, 
 		}).Error
 }
 
-// --- Helper Function ---
-func checkString(s *string) string {
-	if s == nil {
-		return ""
-	}
-	return *s
+func (r *userRepository) UpdateGoogleID(ctx context.Context, userID uuid.UUID, googleID string) error {
+	return r.db.WithContext(ctx).Model(&models.User{}).
+		Where("user_id = ?", userID).
+		Update("google_id", googleID).Error
 }

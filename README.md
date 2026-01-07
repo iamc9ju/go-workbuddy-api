@@ -115,4 +115,6 @@ go install github.com/cosmtrek/air@latest
 
 # Migrate tool
 go install -tags 'postgres' github.com/golang-migrate/migrate/v4/cmd/migrate@latest
-# go-workbuddy-api
+
+
+https://drawdb.vercel.app/editor?shareId=9af8ac1765ee5f43a7072be0d3942d82

@@ -24,19 +24,15 @@ func ConnectDatabase(cfg DatabaseConfig) (*gorm.DB, error) {
 		return nil, fmt.Errorf("failed to connect database: %w", err)
 	}
 
-	// Get generic database object sql.DB to use its functions
 	sqlDB, err := db.DB()
 	if err != nil {
 		return nil, err
 	}
 
-	// SetMaxIdleConns sets the maximum number of connections in the idle connection pool
 	sqlDB.SetMaxIdleConns(10)
 
-	// SetMaxOpenConns sets the maximum number of open connections to the database
 	sqlDB.SetMaxOpenConns(100)
 
-	// SetConnMaxLifetime sets the maximum amount of time a connection may be reused
 	sqlDB.SetConnMaxLifetime(time.Hour)
 
 	log.Println("Database connected successfully!")

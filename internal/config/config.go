@@ -2,6 +2,7 @@ package config
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/spf13/viper"
@@ -74,11 +75,17 @@ func Load() (*Config, error) {
 		return nil, fmt.Errorf("error reading config file: %w", err)
 	}
 
+	allowOrigins := viper.GetString("ALLOWED_ORIGINS")
+	var origins []string
+	if allowOrigins != "" {
+		origins = strings.Split(allowOrigins, ",")
+	}
+
 	config := &Config{
 		Server: ServerConfig{
 			Port:         viper.GetString("PORT"),
-			Environment:  viper.GetString("ENVIRONMENT"),
-			AllowOrigins: viper.GetStringSlice("ALLOWED_ORIGINS"),
+			Environment:  viper.GetString("APP_ENV"),
+			AllowOrigins: origins,
 		},
 		Database: DatabaseConfig{
 			Host:     viper.GetString("DB_HOST"),
@@ -96,9 +103,9 @@ func Load() (*Config, error) {
 		},
 		JWT: JWTConfig{
 			Secret:           viper.GetString("JWT_SECRET"),
-			ExpiresIn:        viper.GetDuration("JWT_EXPIRES_IN") * time.Minute,
+			ExpiresIn:        viper.GetDuration("JWT_EXPIRES_IN"),
 			RefreshSecret:    viper.GetString("JWT_REFRESH_SECRET"),
-			RefreshExpiresIn: viper.GetDuration("JWT_REFRESH_EXPIRES_IN") * time.Hour,
+			RefreshExpiresIn: viper.GetDuration("JWT_REFRESH_EXPIRES_IN"),
 		},
 		AWS: AWSConfig{
 			Region:          viper.GetString("AWS_REGION"),
